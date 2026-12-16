@@ -27,4 +27,15 @@ coupons = [
   {"_id": 3, "code": "VIP50", "discount": 50}
 ]
 
-app.run(debug=True) # Hot reload
+@app.get("/api/coupons")
+def get_coupons():
+    return jsonify(coupons)
+
+
+@app.get("/api/coupons/count")
+def get_coupon_count():
+    return jsonify(len(coupons))
+
+
+if __name__ == "__main__":
+    app.run(debug=True)  # Hot reload
