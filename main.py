@@ -34,17 +34,17 @@ def get_cohort_number(cohort_number):
 
 products = [
     {
-        "id": 1,
+        "_id": 1,
         "name": "Nintendo Switch",
         "price": 499.99
     },
     {
-        "id": 2,
+        "_id": 2,
         "name": "Smart Refrigerator",
         "price": 999.99
     },
     {
-        "id": 3,
+        "_id": 3,
         "name": "Bluetooth Speaker",
         "price": 79.99
     }
@@ -62,8 +62,8 @@ def get_products():
 def get_product_by_id(product_id):
     #logic to find product by id
     for product in products:
-        print(product["id"])
-        if product["id"] == product_id:
+        print(product["_id"])
+        if product["_id"] == product_id:
             return jsonify({
                 "data": product
             })
@@ -78,7 +78,7 @@ def create_product():
     new_product = request.get_json() # Get the JSON data from the request body
     print(new_product)
 
-    new_product["id"] = products[-1]["id"]+1 # len(products) + 1 # Assign a new id to the product
+    new_product["_id"] = products[-1]["_id"]+1 # len(products) + 1 # Assign a new id to the product
 
     products.append(new_product) # Add the new product to the products list
 
@@ -88,6 +88,33 @@ def create_product():
 
 
 
+# PUT http://127.0.0.1:5000/api/products/<2> -> Update a product
+@app.put("/api/products/<int:product_id>")
+def update_product_by_id(product_id):
+
+    #logic here
+    updated_product = request.get_json() # Get the JSON data from the request body
+    for product in products:
+        if product["_id"] == product_id:
+            # update the product with the new data
+            product["name"] = updated_product["name"]
+            product["price"] = updated_product["price"]
+            return jsonify({
+                "message": "Product updated successfully",
+                "data": product
+            }), 200 # OK
+
+    return jsonify({"message": "Product not found"}), 404 # NOT FOUND
+
+# DELETE http://127.0.0.1:5000/api/products/<2> -> Delete a product
+@app.delete("/api/products/<int:product_id>")
+def delete_product_by_id(product_id):
+    for product in products:
+        if product["_id"] == product_id:
+            products.remove(product)
+            return "", 204
+
+    return jsonify({"message": "Product not found"}), 404
 
 
 
@@ -120,7 +147,7 @@ def get_coupon_count():
 @app.post("/api/coupons")
 def create_coupon():
     new_coupon = request.get_json()
-    new_coupon["_id"] = coupons[-1]["_id"] + 1
+    new_coupon["_id"] = coupons[-1]["_id"] + 1 # can also use len(coupons) + 1
     coupons.append(new_coupon)
 
     return jsonify(new_coupon), 201
@@ -131,6 +158,33 @@ def get_coupon_by_id(_id):
     for coupon in coupons:
         if coupon["_id"] == _id:
             return jsonify(coupon)
+
+    return jsonify({"message": "Coupon not found"}), 404
+
+
+# PUT http://127.0.0.1:5000/api/coupons/2 -> Update a coupon
+@app.put("/api/coupons/<int:coupon_id>")
+def update_coupon_by_id(coupon_id):
+    updated_coupon = request.get_json()
+    for coupon in coupons:
+        if coupon["_id"] == coupon_id:
+            coupon["code"] = updated_coupon["code"]
+            coupon["discount"] = updated_coupon["discount"]
+            return jsonify({
+                "message": "Coupon updated successfully",
+                "data": coupon
+            }), 200
+
+    return jsonify({"message": "Coupon not found"}), 404
+
+
+# DELETE http://127.0.0.1:5000/api/coupons/2 -> Delete a coupon
+@app.delete("/api/coupons/<int:coupon_id>")
+def delete_coupon_by_id(coupon_id):
+    for coupon in coupons:
+        if coupon["_id"] == coupon_id:
+            coupons.remove(coupon)
+            return jsonify({"message": "Coupon deleted successfully"}), 200
 
     return jsonify({"message": "Coupon not found"}), 404
 
